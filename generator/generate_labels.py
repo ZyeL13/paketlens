@@ -56,19 +56,25 @@ def hand_font(size, rng):
     return ImageFont.truetype(os.path.join(HERE, "fonts", name), size)
 
 
-COURIERS = [
-    {"name": "YE EXPRESS", "prefix": "YE", "color": (11, 80, 42), "style": "block",
-     "services": ["REGULER", "STANDARD"], "digits": 10},
-    {"name": "YE CARGO", "prefix": "YC", "color": (16, 37, 66), "style": "cargo",
-     "accent": (255, 193, 7),
-     "services": ["CARGO", "HEAVY"], "digits": 10, "heavy": True},
-    {"name": "PaketKu", "prefix": "PK", "color": (103, 58, 183), "style": "minimal",
-     "services": ["Hemat", "Reguler", "Prioritas"], "digits": 12},
-    {"name": "AntarBisa", "prefix": "AB", "color": (235, 94, 40), "style": "slant",
-     "services": ["Same Day", "Next Day", "Instant"], "digits": 10},
-    {"name": "KilatOne", "prefix": "K1", "color": (198, 40, 40), "style": "priority",
-     "services": ["EXPRESS", "PRIORITY"], "digits": 9},
-]
+def load_brands(path=None):
+    """Brand identity is configuration, not engine code.
+
+    Add a brand (YE International, YE Freight, ...) by appending an entry
+    to brands.json; the render engine reads name/prefix/color/style/
+    services/digits from there. Styles are engine capabilities
+    (block/cargo/minimal/slant/priority); brands pick one.
+    """
+    path = path or os.path.join(HERE, "brands.json")
+    with open(path) as f:
+        brands = json.load(f)["brands"]
+    for b in brands:
+        b["color"] = tuple(b["color"])
+        if "accent" in b:
+            b["accent"] = tuple(b["accent"])
+    return brands
+
+
+COURIERS = load_brands()
 
 NAMES = ["Budi Santoso", "Sari Wulandari", "Agus Prasetyo", "Dewi Lestari",
          "Rina Amelia", "Joko Hartono", "Fitri Rahmawati", "Andi Kurniawan",
@@ -407,8 +413,12 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "..", "samples"))
     ap.add_argument("--sheet", default=None)
     ap.add_argument("--mockup", default=None)
+    ap.add_argument("--brands", default=None, help="path to brands.json")
     args = ap.parse_args()
     rng = random.Random(args.seed)
+    if args.brands:
+        global COURIERS
+        COURIERS = load_brands(args.brands)
     if args.sheet:
         label_sheet(rng).save(args.sheet)
         print("wrote sheet", args.sheet)
