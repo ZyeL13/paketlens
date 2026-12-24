@@ -74,14 +74,15 @@ NAMES = ["Budi Santoso", "Sari Wulandari", "Agus Prasetyo", "Dewi Lestari",
          "Maya Putri", "Rudi Setiawan", "Nina Anggraini", "Bambang Wijaya"]
 STREETS = ["Jl. Merdeka", "Jl. Kenanga", "Jl. Melati", "Jl. Cendana",
            "Jl. Flamboyan", "Jl. Anggrek", "Jl. Bougenville", "Jl. Dahlia"]
-AREAS = [("Ciputat", "Tangerang Selatan", "15411"),
-         ("Serpong", "Tangerang Selatan", "15311"),
-         ("Pamulang", "Tangerang Selatan", "15417"),
-         ("Pondok Aren", "Tangerang Selatan", "15224"),
-         ("Kebayoran Baru", "Jakarta Selatan", "12110"),
-         ("Tebet", "Jakarta Selatan", "12810"),
-         ("Cilandak", "Jakarta Selatan", "12430"),
-         ("Jagakarsa", "Jakarta Selatan", "12620")]
+# (kecamatan, kota, kode pos, destination route code)
+AREAS = [("Ciputat", "Tangerang Selatan", "15411", "CPT"),
+         ("Serpong", "Tangerang Selatan", "15311", "SRP"),
+         ("Pamulang", "Tangerang Selatan", "15417", "PML"),
+         ("Pondok Aren", "Tangerang Selatan", "15224", "TGS"),
+         ("Kebayoran Baru", "Jakarta Selatan", "12110", "JKT"),
+         ("Tebet", "Jakarta Selatan", "12810", "JKT"),
+         ("Cilandak", "Jakarta Selatan", "12430", "JKT"),
+         ("Jagakarsa", "Jakarta Selatan", "12620", "JKT")]
 SENDERS = ["Toko Berkah", "Gudang Sinar", "Warung Digital", "Sumber Rejeki",
            "Bintang Timur", "Cahaya Abadi"]
 NOTES = ["JANGAN DITINDIH YA", "AWAS KACA", "BARANG MUDAH PECAH",
@@ -89,8 +90,8 @@ NOTES = ["JANGAN DITINDIH YA", "AWAS KACA", "BARANG MUDAH PECAH",
 ROUTE_CODES = ["TGS", "JKT", "BGR", "DPK", "BKS", "SRP", "CPT", "PML"]
 
 
-def make_record(rng):
-    courier = rng.choice(COURIERS)
+def make_record(rng, courier=None):
+    courier = courier or rng.choice(COURIERS)
     tracking = courier["prefix"] + "".join(rng.choice("0123456789")
                                            for _ in range(courier["digits"]))
     area = rng.choice(AREAS)
@@ -109,19 +110,26 @@ def make_record(rng):
         "handwritten_note": rng.choice(NOTES) if rng.random() < 0.35 else None,
         "sender": rng.choice(SENDERS),
         "koli": "001/001",
-        "route": [rng.choice(ROUTE_CODES) for _ in range(3)],
+        "route": _route(rng, area[3]),
         "print_variant": "faded" if rng.random() < 0.25 else "fresh",
         "_courier": courier,
     }
 
 
+def _route(rng, dest):
+    """Origin -> hub -> destination, always three distinct codes."""
+    others = [c for c in ROUTE_CODES if c != dest]
+    origin, hub = rng.sample(others, 2)
+    return [origin, hub, dest]
+
+
 def barcode_img(text, width=560, height=110):
     buf = io.BytesIO()
     barcode.get("code128", text, writer=ImageWriter()).write(
-        buf, options={"write_text": False, "module_height": 12.0,
-                      "quiet_zone": 2.0, "dpi": 200})
+        buf, options={"write_text": False, "module_height": 14.0,
+                      "module_width": 0.42, "quiet_zone": 6.5, "dpi": 300})
     buf.seek(0)
-    return Image.open(buf).convert("RGB").resize((width, height))
+    return Image.open(buf).convert("RGB").resize((width, height), Image.NEAREST)
 
 
 def qr_img(text, size=150):
@@ -154,23 +162,26 @@ def ink_variation(img, rng, strength=0.10):
     return Image.fromarray(arr.astype(np.uint8), "RGB")
 
 
+NOTE_ZONE = (650, 458, 1150, 552)  # x0, y0, x1, y1: free of address/QR/stamp
+
+
 def handwriting(text, rng, ink):
-    """Per-character jitter: baseline, size, spacing. Two lines if long."""
-    size = 50
-    words = text.split()
-    lines = [text] if len(text) <= 16 else [" ".join(words[:2]), " ".join(words[2:])]
-    layer = Image.new("RGBA", (390, 96 * len(lines)), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    y = 6
-    for line in lines:
-        x = 8
+    """Per-character jitter, single line auto-fit into NOTE_ZONE width."""
+    max_w = NOTE_ZONE[2] - NOTE_ZONE[0] - 16
+    size = 54
+    while size > 30:
         f = hand_font(size, rng)
-        for ch in line:
-            dy = rng.uniform(-3, 3)
-            d.text((x, y + dy), ch, fill=ink + (235,), font=f)
-            x += d.textlength(ch, font=f) * rng.uniform(0.92, 1.08)
-        y += 84
-    return layer.rotate(rng.uniform(-4, 2), expand=True, resample=Image.BICUBIC)
+        probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+        if probe.textlength(text, font=f) <= max_w:
+            break
+        size -= 4
+    layer = Image.new("RGBA", (max_w + 16, 92), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    x = 8
+    for ch in text:
+        d.text((x, 10 + rng.uniform(-3, 3)), ch, fill=ink + (235,), font=f)
+        x += d.textlength(ch, font=f) * rng.uniform(0.92, 1.08)
+    return layer.rotate(rng.uniform(-3, 1.5), expand=True, resample=Image.BICUBIC)
 
 
 def draw_header(d, rec):
@@ -260,7 +271,7 @@ def draw_label(rec, rng):
     if rec["handwritten_note"]:
         ink = rng.choice([(20, 40, 180), (190, 30, 30)])
         note = handwriting(rec["handwritten_note"], rng, ink)
-        img.paste(note, (795, 452), note)
+        img.paste(note, (NOTE_ZONE[0], NOTE_ZONE[1]), note)
     return img
 
 
@@ -364,12 +375,7 @@ def label_sheet(rng):
     sheet = Image.new("RGB", (1240, 1240), (60, 48, 38))
     picks = []
     for courier in COURIERS:
-        rec = make_record(rng)
-        rec["_courier"] = courier
-        rec["courier"] = courier["name"]
-        rec["tracking_number"] = courier["prefix"] + rec["tracking_number"][2:]
-        rec["service"] = rng.choice(courier["services"])
-        picks.append(rec)
+        picks.append(make_record(rng, courier=courier))
     extra = make_record(rng)
     extra["handwritten_note"] = "BARANG MUDAH PECAH"
     extra["is_fragile"] = True
