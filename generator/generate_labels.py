@@ -142,10 +142,11 @@ def barcode_img(text, width=560, height=110):
 
 
 def qr_img(text, size=150):
-    qr = qrcode.QRCode(border=1, box_size=6)
+    # Standard 4-module quiet zone; NEAREST keeps modules crisp.
+    qr = qrcode.QRCode(border=4, box_size=4)
     qr.add_data(text)
     qr.make()
-    return qr.make_image(fill_color="black", back_color="white").convert("RGB").resize((size, size))
+    return qr.make_image(fill_color="black", back_color="white").convert("RGB").resize((size, size), Image.NEAREST)
 
 
 # --- material realism --------------------------------------------------------
