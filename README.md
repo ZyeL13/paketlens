@@ -44,6 +44,6 @@ fold/crumple shading, water stain, torn corner, and double label
 ## Regenerate the dataset
 
 ```bash
-pip install pillow python-barcode qrcode
+pip install pillow python-barcode qrcode numpy
 python generator/generate_labels.py --count 40 --seed 42
 ```
