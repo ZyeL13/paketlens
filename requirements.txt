@@ -1,0 +1,7 @@
+# PaketLens generator + dataset tooling (pinned 25 Dec 2026)
+pillow==13.0.0
+python-barcode==0.16.1
+qrcode==8.3.1
+numpy==2.5.5
+# optional, only for barcode/QR decode measurement:
+# zxing-cpp==3.2.2
