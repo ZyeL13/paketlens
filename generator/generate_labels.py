@@ -57,16 +57,17 @@ def hand_font(size, rng):
 
 
 COURIERS = [
-    {"name": "YE EXPRESS", "prefix": "YE", "color": (0, 128, 64), "style": "block",
-     "services": ["REGULER", "KILAT", "SAME DAY"], "digits": 10},
-    {"name": "KirimAja", "prefix": "KA", "color": (200, 30, 45), "style": "stripe",
-     "services": ["Ekonomi", "Reguler", "Express"], "digits": 12},
-    {"name": "LajuKirim", "prefix": "LK", "color": (20, 80, 180), "style": "mono",
-     "services": ["STD", "ONS", "SDS"], "digits": 11},
-    {"name": "AntarBisa", "prefix": "AB", "color": (240, 130, 0), "style": "slant",
-     "services": ["Reguler", "Next Day", "Instant"], "digits": 10},
-    {"name": "PaketKu", "prefix": "PK", "color": (110, 40, 160), "style": "minimal",
+    {"name": "YE EXPRESS", "prefix": "YE", "color": (11, 80, 42), "style": "block",
+     "services": ["REGULER", "STANDARD"], "digits": 10},
+    {"name": "YE CARGO", "prefix": "YC", "color": (16, 37, 66), "style": "cargo",
+     "accent": (255, 193, 7),
+     "services": ["CARGO", "HEAVY"], "digits": 10, "heavy": True},
+    {"name": "PaketKu", "prefix": "PK", "color": (103, 58, 183), "style": "minimal",
      "services": ["Hemat", "Reguler", "Prioritas"], "digits": 12},
+    {"name": "AntarBisa", "prefix": "AB", "color": (235, 94, 40), "style": "slant",
+     "services": ["Same Day", "Next Day", "Instant"], "digits": 10},
+    {"name": "KilatOne", "prefix": "K1", "color": (198, 40, 40), "style": "priority",
+     "services": ["EXPRESS", "PRIORITY"], "digits": 9},
 ]
 
 NAMES = ["Budi Santoso", "Sari Wulandari", "Agus Prasetyo", "Dewi Lestari",
@@ -105,7 +106,9 @@ def make_record(rng, courier=None):
             rng.choice(STREETS), rng.randint(1, 99), rng.randint(1, 12),
             rng.randint(1, 15), area[0], area[1], area[2]),
         "postal_code": area[2],
-        "weight_gram": rng.choice([250, 500, 750, 1000, 1200, 2000, 3500, 5000]),
+        "weight_gram": rng.choice([5000, 10000, 20000, 35000, 45500])
+                       if courier.get("heavy")
+                       else rng.choice([250, 500, 750, 1000, 1200, 2000, 3500, 5000]),
         "is_fragile": rng.random() < 0.35,
         "handwritten_note": rng.choice(NOTES) if rng.random() < 0.35 else None,
         "sender": rng.choice(SENDERS),
@@ -195,6 +198,17 @@ def draw_header(d, rec):
         d.polygon([(8, 8), (720, 8), (660, 118), (8, 118)], fill=color)
         d.text((36, 30), rec["courier"], fill="white", font=font(56, bold=True))
         d.text((36, 92), "www.antarbisa.example", fill="white", font=font(20))
+    elif style == "cargo":
+        d.rectangle([8, 8, 700, 118], fill=color)
+        d.rectangle([8, 106, 700, 118], fill=c["accent"])
+        d.text((36, 30), rec["courier"], fill="white", font=font(56, bold=True))
+        d.rectangle([520, 30, 676, 82], fill=c["accent"])
+        d.text((540, 40), "CARGO", fill=(16, 37, 66), font=font(36, bold=True))
+    elif style == "priority":
+        d.rectangle([8, 8, 700, 118], fill=color)
+        d.rectangle([8, 8, 28, 118], fill=(40, 40, 40))
+        d.text((48, 30), rec["courier"], fill="white", font=font(56, bold=True))
+        d.text((48, 92), "EXPRESS / PRIORITY", fill="white", font=font(20, bold=True))
     elif style == "stripe":
         d.rectangle([8, 8, 700, 118], fill=color)
         d.rectangle([8, 96, 700, 106], fill="white")
@@ -217,7 +231,7 @@ def draw_label(rec, rng):
     d = ImageDraw.Draw(img)
     d.rectangle([8, 8, W - 8, H - 8], outline=(40, 40, 40), width=5)
     draw_header(d, rec)
-    mono = rec["_courier"]["style"] == "mono"
+    mono = rec["_courier"]["style"] in ("mono", "cargo")
     # routing grid
     x0, y0, cw, ch = 36, 148, 150, 56
     for i, code in enumerate(rec["route"]):
