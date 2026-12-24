@@ -32,8 +32,8 @@ comparison, and `RESULTS.md`.
 
 ## Dataset honesty
 
-Every label in `samples/` is synthetic. Courier brands (YE Express,
-KirimAja, LajuKirim, AntarBisa, PaketKu), people, phone numbers
+Every label in `samples/` is synthetic. Courier brands (YE Express, YE Cargo,
+PaketKu, AntarBisa, KilatOne), people, phone numbers
 (`0812-0000-xxxx`) and tracking numbers are invented. Layout elements
 (header, routing grid, Code128 barcode, QR code, koli count, marketplace
 footer) are modelled on the general structure of Indonesian shipping
