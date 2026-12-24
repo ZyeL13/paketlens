@@ -1,0 +1,87 @@
+{
+  "brands": [
+    {
+      "name": "YE EXPRESS",
+      "prefix": "YE",
+      "color": [
+        11,
+        80,
+        42
+      ],
+      "style": "block",
+      "services": [
+        "REGULER",
+        "STANDARD"
+      ],
+      "digits": 10
+    },
+    {
+      "name": "YE CARGO",
+      "prefix": "YC",
+      "color": [
+        16,
+        37,
+        66
+      ],
+      "style": "cargo",
+      "accent": [
+        255,
+        193,
+        7
+      ],
+      "services": [
+        "CARGO",
+        "HEAVY"
+      ],
+      "digits": 10,
+      "heavy": true
+    },
+    {
+      "name": "PaketKu",
+      "prefix": "PK",
+      "color": [
+        103,
+        58,
+        183
+      ],
+      "style": "minimal",
+      "services": [
+        "Hemat",
+        "Reguler",
+        "Prioritas"
+      ],
+      "digits": 12
+    },
+    {
+      "name": "AntarBisa",
+      "prefix": "AB",
+      "color": [
+        235,
+        94,
+        40
+      ],
+      "style": "slant",
+      "services": [
+        "Same Day",
+        "Next Day",
+        "Instant"
+      ],
+      "digits": 10
+    },
+    {
+      "name": "KilatOne",
+      "prefix": "K1",
+      "color": [
+        198,
+        40,
+        40
+      ],
+      "style": "priority",
+      "services": [
+        "EXPRESS",
+        "PRIORITY"
+      ],
+      "digits": 9
+    }
+  ]
+}
