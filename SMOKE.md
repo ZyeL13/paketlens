@@ -13,8 +13,11 @@ notebook with full outputs is committed at
   version warns `enable_thinking` is not a valid processor kwarg and
   ignores it; the chat template default is non-thinking per the model
   card, so behaviour matches the recommended setup.
-- Model: `qvac/VisionPsy2-850M` (Hugging Face, unpinned revision at run
-  time; pinning is a build-week reproducibility task)
+- Model: `qvac/VisionPsy2-850M` (Hugging Face). Runs used the default
+  revision; the repo `main` revision as of 25 Dec 2026 is
+  `f394118eec4441c9a3f3e282402778f550ca8241` (last modified 10 Dec 2026,
+  before both runs, so both runs used this revision). Build-week code
+  will pin `revision=` to this SHA.
 
 ## Run 1 — 24 Dec 2026, ~22:40 WIB
 
