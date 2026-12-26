@@ -69,3 +69,28 @@ this plan are written down, not silently absorbed.
   ]
 }
 ```
+
+## Does a real photo prove the model "sees"?
+
+No. A correct extraction from a real photo proves the pipeline works
+on a physical capture; it does not prove perception, because a model
+can answer from priors (common postal codes, expected formats) without
+reading the specific label. Evidence of seeing comes from controlled
+interventions where the correct answer changes with the image:
+
+1. **A/B pairs** — same label, one field changed (postal code,
+   fragile stamp present/absent, handwritten note text). The output
+   must change in exactly that field and nowhere else.
+2. **Occlusion** — cover the postal code or tracking digits. Correct
+   behaviour is null + REVIEW_NEEDED, never a confident guess.
+3. **QR mismatch** — printed tracking number and QR encode different
+   numbers. The validator must refuse; the model must not silently
+   pick one.
+4. **Handwriting** — a handwritten "PECAH BELAH" with no fragile icon
+   must flip `is_fragile` to true with a manual-check flag.
+
+The synthetic dataset already contains the raw material for 2-4
+(double_label, torn, glare over digits, handwritten notes); build-week
+evaluation reports these as named seeing-tests with expected vs actual,
+separately from aggregate accuracy. The five real photos stay a pilot
+of physical capture, and are not used as perception proof.
